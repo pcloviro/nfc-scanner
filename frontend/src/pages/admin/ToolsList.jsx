@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Plus, Search } from "lucide-react";
 import { Btn, Card, Kicker, inputCls } from "@/components/ui-kit";
 import { ToolRow } from "@/components/ToolRow";
+import { ExportButton } from "@/components/ExportButton";
 import { api } from "@/lib/api";
 
 const FILTERS = [["", "Tous"], ["available", "Disponibles"], ["out", "Sortis"]];
@@ -24,7 +25,10 @@ export default function ToolsList() {
           <Kicker>Parc</Kicker>
           <h1 className="mt-2 font-display font-black uppercase text-4xl sm:text-5xl tracking-tight">Outils</h1>
         </div>
-        <Link to="/admin/outils/nouveau"><Btn data-testid="new-tool-btn"><Plus className="h-5 w-5" /> Nouvel outil</Btn></Link>
+        <div className="flex flex-wrap gap-3">
+          <ExportButton path="/export/tools.csv" filename="inventaire-outils" testId="export-tools-btn" />
+          <Link to="/admin/outils/nouveau"><Btn data-testid="new-tool-btn"><Plus className="h-5 w-5" /> Nouvel outil</Btn></Link>
+        </div>
       </div>
       <div className="flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">

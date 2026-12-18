@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card, Kicker } from "@/components/ui-kit";
 import { MovementRow } from "@/components/MovementRow";
+import { ExportButton } from "@/components/ExportButton";
 import { api } from "@/lib/api";
 
 const FILTERS = [["", "Tout"], ["out", "Sorties"], ["return", "Retours"]];
@@ -13,9 +14,12 @@ export default function History() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Kicker>Journal</Kicker>
-        <h1 className="mt-2 font-display font-black uppercase text-4xl sm:text-5xl tracking-tight">Historique</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <Kicker>Journal</Kicker>
+          <h1 className="mt-2 font-display font-black uppercase text-4xl sm:text-5xl tracking-tight">Historique</h1>
+        </div>
+        <ExportButton path="/export/movements.csv" filename="historique-mouvements" testId="export-history-btn" />
       </div>
       <div className="flex gap-2">
         {FILTERS.map(([v, l]) => (

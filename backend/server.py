@@ -1,5 +1,8 @@
 import asyncio
+import csv
+import io
 import logging
+from zoneinfo import ZoneInfo
 import os
 import re
 import time
@@ -60,6 +63,7 @@ async def ensure_indexes() -> None:
 app = FastAPI()
 api = APIRouter(prefix="/api")
 
+PARIS = ZoneInfo("Europe/Paris")
 MAX_PHOTO = 8 * 1024 * 1024
 PHOTO_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
@@ -444,6 +448,45 @@ async def stats(_=Depends(require_admin)):
     out_tools = await db.tools.find({"status": "out"}, {"_id": 0}).sort("out_at", 1).limit(8).to_list(8)
     return {"total": total, "out": out, "available": total - out, "borrowers": borrowers,
             "recent": recent, "out_tools": [admin_tool(t) for t in out_tools]}
+
+
+def csv_safe(v):
+    if isinstance(v, str) and v and v[0] in "=+-@" and not re.fullmatch(r"[0-9+ ().-]+", v):
+        return "'" + v
+    return v
+
+
+def to_csv(header: list[str], rows: list[list]) -> Response:
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(header)
+    for r in rows:
+        w.writerow([csv_safe(v) for v in r])
+    return Response(content="\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8")
+
+
+def fr_dt(iso: Optional[str]) -> str:
+    return datetime.fromisoformat(iso).astimezone(PARIS).strftime("%d/%m/%Y %H:%M") if iso else ""
+
+
+@api.get("/export/tools.csv")
+async def export_tools(_=Depends(require_admin)):
+    docs = await db.tools.find({}, {"_id": 0}).sort("name", 1).to_list(10000)
+    rows = [[t["id"], t["name"], t.get("reference", ""), t.get("category", ""), t.get("location", ""),
+             "Sorti" if t.get("status") == "out" else "Disponible", t.get("borrower_name") or "",
+             t.get("borrower_phone") or "", fr_dt(t.get("out_at")), t.get("loan_note") or "", t.get("notes", "")]
+            for t in docs]
+    return to_csv(["ID", "Nom", "Référence", "Catégorie", "Emplacement", "Statut", "Emprunteur",
+                   "Téléphone", "Sorti le", "Note de sortie", "Notes"], rows)
+
+
+@api.get("/export/movements.csv")
+async def export_movements(_=Depends(require_admin)):
+    docs = await db.movements.find({}, {"_id": 0}).sort("at", -1).to_list(100000)
+    rows = [[fr_dt(m["at"]), "Sortie" if m["type"] == "out" else "Retour", m["tool_name"],
+             m.get("tool_reference", ""), m.get("borrower_name", ""), m.get("borrower_phone", ""), m.get("note", "")]
+            for m in docs]
+    return to_csv(["Date", "Mouvement", "Outil", "Référence", "Emprunteur", "Téléphone", "Note"], rows)
 
 
 app.include_router(api)
