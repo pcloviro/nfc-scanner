@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Nfc, Plus, Search } from "lucide-react";
+import { Camera, Nfc, Plus, Search } from "lucide-react";
 import { BatchWrite } from "@/components/BatchWrite";
 import { Btn, Card, Kicker, inputCls } from "@/components/ui-kit";
 import { ToolRow } from "@/components/ToolRow";
@@ -15,11 +15,13 @@ export default function ToolsList() {
   const [tools, setTools] = useState(null);
   const [batch, setBatch] = useState(false);
   const [reload, setReload] = useState(0);
+  const [todo, setTodo] = useState({ noPhoto: false, noTag: false });
 
   useEffect(() => {
-    const t = setTimeout(() => api.get("/tools", { params: { q, status } }).then((r) => setTools(r.data)), 250);
+    const params = { q, status, no_photo: todo.noPhoto, no_tag: todo.noTag };
+    const t = setTimeout(() => api.get("/tools", { params }).then((r) => setTools(r.data)), 250);
     return () => clearTimeout(t);
-  }, [q, status, reload]);
+  }, [q, status, todo, reload]);
 
   return (
     <div className="space-y-6">
@@ -49,6 +51,16 @@ export default function ToolsList() {
             </button>
           ))}
         </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {[["noPhoto", "Sans photo", Camera], ["noTag", "Sans tag", Nfc]].map(([k, l, Icon]) => (
+          <button key={k} data-testid={`tools-filter-${k === "noPhoto" ? "no-photo" : "no-tag"}`} aria-pressed={todo[k]}
+            onClick={() => setTodo((t) => ({ ...t, [k]: !t[k] }))}
+            className={`min-h-[48px] px-4 rounded-xl font-mono text-xs font-bold uppercase tracking-[0.12em] border-2 inline-flex items-center gap-2 transition-colors ${todo[k] ? "bg-[#00D2FF]/15 border-[#00D2FF] text-[#7FE6FF]" : "border-dashed border-[#455367] text-[#94A3B8] hover:text-white"}`}>
+            <Icon className="h-4 w-4" /> {l}
+          </button>
+        ))}
+        {tools && <span data-testid="tools-count" className="ml-auto font-mono text-xs uppercase tracking-[0.15em] text-[#64748B]">{tools.length} outil(s)</span>}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3" data-testid="tools-list">
         {tools === null && <div className="text-[#64748B] font-mono">Chargement…</div>}

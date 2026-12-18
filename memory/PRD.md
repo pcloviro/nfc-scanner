@@ -19,6 +19,7 @@ Emprunteurs (sans compte) ; administrateur (gestion parc).
 - Export CSV (2026-12-18) : inventaire (/api/export/tools.csv) et historique (/api/export/movements.csv), séparateur « ; », UTF-8 BOM, heure de Paris, boutons sur Outils et Historique (admin).
 - Import Google Sheets (2026-12-18) : 102 lignes → 274 fiches (une par unité ; consommables en une fiche, catégorie « Consommable »), réf. auto PREF-NNN, détails/marque/constat dans les notes. Script /app/scripts/import_sheet.py (idempotent, import_batch). Base de preview uniquement. Tags à écrire plus tard.
 - Écriture en série (2026-12-18) : bouton « Écrire en série » sur la liste Outils (filtres appliqués, outils sans tag par défaut), tag par tag avec Suivant/Passer/Arrêter ; badge « Sans tag » dans la liste.
+- Filtres « Sans photo » / « Sans tag » (2026-12-18), combinables avec recherche et statut, compteur d'outils ; bouton photo rapide par ligne ; correctif débordement mobile.
 
 ## Backlog
 - P1 : date de retour prévue + alertes retard ; rappel SMS/WhatsApp ; photo état au retour.

@@ -294,10 +294,15 @@ async def return_tool(tool_id: str):
 
 # ---------- Admin: tools ----------
 @api.get("/tools")
-async def list_tools(q: str = "", status: str = "", _=Depends(require_admin)):
+async def list_tools(q: str = "", status: str = "", no_photo: bool = False, no_tag: bool = False,
+                     _=Depends(require_admin)):
     query: dict = {}
     if status in ("available", "out"):
         query["status"] = status
+    if no_photo:
+        query["has_photo"] = {"$ne": True}
+    if no_tag:
+        query["tag_written_at"] = None
     if q.strip():
         rx = {"$regex": re.escape(q.strip()), "$options": "i"}
         query["$or"] = [{"name": rx}, {"reference": rx}, {"category": rx}, {"location": rx}, {"borrower_name": rx}]
