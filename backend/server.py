@@ -449,9 +449,12 @@ async def stats(_=Depends(require_admin)):
     total = await db.tools.count_documents({})
     out = await db.tools.count_documents({"status": "out"})
     borrowers = await db.borrowers.count_documents({})
+    with_photo = await db.tools.count_documents({"has_photo": True})
+    with_tag = await db.tools.count_documents({"tag_written_at": {"$ne": None}})
     recent = await db.movements.find({}, {"_id": 0}).sort("at", -1).limit(8).to_list(8)
     out_tools = await db.tools.find({"status": "out"}, {"_id": 0}).sort("out_at", 1).limit(8).to_list(8)
     return {"total": total, "out": out, "available": total - out, "borrowers": borrowers,
+            "with_photo": with_photo, "with_tag": with_tag,
             "recent": recent, "out_tools": [admin_tool(t) for t in out_tools]}
 
 

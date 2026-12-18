@@ -21,6 +21,7 @@ Emprunteurs (sans compte) ; administrateur (gestion parc).
 - Écriture en série (2026-12-18) : bouton « Écrire en série » sur la liste Outils (filtres appliqués, outils sans tag par défaut), tag par tag avec Suivant/Passer/Arrêter ; badge « Sans tag » dans la liste.
 - Filtres « Sans photo » / « Sans tag » (2026-12-18), combinables avec recherche et statut, compteur d'outils ; bouton photo rapide par ligne ; correctif débordement mobile.
 - Photos du Google Sheet importées (2026-12-18) : export xlsx du fichier, images ancrées colonne A associées à chaque ligne, compressées 1280px, stockées (Object Storage), même photo pour toutes les unités d'une ligne. 272/274 fiches. Script /app/scripts/import_sheet_photos.py.
+- Progression atelier (2026-12-18) : barres Photos / Tags sur le tableau de bord, lien « Voir » vers la liste filtrée (?todo=photo|tag).
 
 ## Backlog
 - P1 : date de retour prévue + alertes retard ; rappel SMS/WhatsApp ; photo état au retour.

@@ -15,7 +15,10 @@ export default function ToolsList() {
   const [tools, setTools] = useState(null);
   const [batch, setBatch] = useState(false);
   const [reload, setReload] = useState(0);
-  const [todo, setTodo] = useState({ noPhoto: false, noTag: false });
+  const [todo, setTodo] = useState(() => {
+    const t = new URLSearchParams(window.location.search).get("todo");
+    return { noPhoto: t === "photo", noTag: t === "tag" };
+  });
 
   useEffect(() => {
     const params = { q, status, no_photo: todo.noPhoto, no_tag: todo.noTag };

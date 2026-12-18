@@ -4,6 +4,7 @@ import { Nfc, Plus } from "lucide-react";
 import { Btn, Card, Kicker } from "@/components/ui-kit";
 import { MovementRow } from "@/components/MovementRow";
 import { ToolRow } from "@/components/ToolRow";
+import { SetupProgress } from "@/components/SetupProgress";
 import { api } from "@/lib/api";
 
 const Stat = ({ label, value, accent, testId }) => (
@@ -36,6 +37,8 @@ export default function Dashboard() {
         <Stat label="Disponibles" value={s?.available ?? "–"} accent="#00E5A3" testId="stat-available" />
         <Stat label="Emprunteurs" value={s?.borrowers ?? "–"} accent="#FF7A00" testId="stat-borrowers" />
       </div>
+
+      <SetupProgress s={s} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="min-w-0">
