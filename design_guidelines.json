@@ -1,0 +1,172 @@
+{
+  "app_metadata": {
+    "app_name": "Inventaire d'Outils NFC",
+    "tagline": "Système d'atelier robuste & traçabilité instantanée",
+    "language": "fr",
+    "target_devices": ["mobile_first_pwa", "desktop_admin_console"],
+    "design_archetype": "ARCHETYPE 2: THE PERFORMANCE PRO & TACTICAL WORKSHOP",
+    "primary_persona": "Opérateur / Artisan d'atelier avec gants de travail, gérant d'atelier et chef d'équipe outillage"
+  },
+  "theme": {
+    "mode": "dark_industrial",
+    "rationale": "High contrast tactical workshop dark theme (Deep Charcoal/Carbon #121417 and Safety Amber/Signal Orange #FF7A00, Tactical Teal #00E5A3) for readability under harsh workshop neon lights, low battery drain on mobile, and immediate visual distinction of Dispo/Sorti states."
+  },
+  "typography": {
+    "font_families": {
+      "headings": "Chivo, Barlow Condensed, 'Arial Black', sans-serif",
+      "body": "IBM Plex Sans, 'DM Sans', system-ui, sans-serif",
+      "technical_mono": "'JetBrains Mono', 'Roboto Mono', monospace"
+    },
+    "hierarchy": {
+      "h1_hero": "text-4xl sm:text-5xl font-black uppercase tracking-tight",
+      "h2_section": "text-2xl sm:text-3xl font-extrabold tracking-normal uppercase",
+      "h3_card_title": "text-xl sm:text-2xl font-bold tracking-tight",
+      "badge_labels": "text-xs font-mono uppercase tracking-[0.2em]",
+      "body_text": "text-base sm:text-lg leading-relaxed",
+      "glove_friendly_button_text": "text-lg sm:text-xl font-black uppercase tracking-wider"
+    },
+    "google_fonts_embed_code": "@import url('https://fonts.googleapis.com/css2?family=Chivo:ital,wght@0,400;0,700;0,900;1,900&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap');"
+  },
+  "colors": {
+    "palette": {
+      "bg_dark": "#0D0F12",
+      "surface_base": "#14171D",
+      "surface_elevated": "#1C2129",
+      "surface_card": "#212832",
+      "border_subtle": "#2E3744",
+      "border_bold": "#455367",
+      "signal_amber_orange": "#FF7A00",
+      "signal_amber_glow": "rgba(255, 122, 0, 0.35)",
+      "status_disponible_green": "#00E5A3",
+      "status_disponible_bg": "rgba(0, 229, 163, 0.12)",
+      "status_sorti_orange": "#FF3B30",
+      "status_sorti_bg": "rgba(255, 59, 48, 0.15)",
+      "nfc_pulse_cyan": "#00D2FF",
+      "text_high_contrast": "#FFFFFF",
+      "text_muted": "#94A3B8",
+      "text_subtle": "#64748B"
+    },
+    "tailwind_classes": {
+      "app_bg": "bg-[#0D0F12] text-white min-h-screen",
+      "card": "bg-[#1C2129] border-2 border-[#2E3744] rounded-2xl shadow-xl p-5 sm:p-7",
+      "glove_btn_primary": "min-h-[72px] sm:min-h-[80px] text-xl font-black uppercase rounded-2xl bg-[#FF7A00] hover:bg-[#FF8C1A] text-black active:scale-[0.98] transition-transform duration-100 shadow-[0_8px_24px_rgba(255,122,0,0.35)] flex items-center justify-center gap-3 px-6",
+      "glove_btn_success": "min-h-[68px] sm:min-h-[76px] text-lg font-black uppercase rounded-2xl bg-[#00E5A3] hover:bg-[#1AECB1] text-black active:scale-[0.98] transition-transform duration-100 shadow-[0_8px_24px_rgba(0,229,163,0.3)] flex items-center justify-center gap-3 px-6",
+      "glove_btn_danger": "min-h-[68px] sm:min-h-[76px] text-lg font-black uppercase rounded-2xl bg-[#FF3B30] hover:bg-[#FF5247] text-white active:scale-[0.98] transition-transform duration-100 shadow-[0_8px_24px_rgba(255,59,48,0.35)] flex items-center justify-center gap-3 px-6",
+      "glove_btn_secondary": "min-h-[58px] sm:min-h-[64px] text-base font-bold uppercase rounded-xl bg-[#212832] hover:bg-[#2A3441] text-white border-2 border-[#455367] active:scale-[0.98] transition-transform duration-100 flex items-center justify-center gap-2 px-5",
+      "badge_disponible": "px-3.5 py-1.5 rounded-lg bg-[#00E5A3]/15 text-[#00E5A3] border border-[#00E5A3]/40 font-mono text-xs font-black uppercase tracking-wider",
+      "badge_sorti": "px-3.5 py-1.5 rounded-lg bg-[#FF3B30]/15 text-[#FF3B30] border border-[#FF3B30]/40 font-mono text-xs font-black uppercase tracking-wider"
+    }
+  },
+  "layout_and_spacing": {
+    "mobile_touch_targets": {
+      "minimum_touch_height": "56px",
+      "hero_scan_button_size": "min-h-[92px] w-full text-2xl font-black rounded-3xl",
+      "glove_padding": "p-5 sm:p-8",
+      "input_field_height": "min-h-[58px] text-lg font-medium px-4 bg-[#14171D] border-2 border-[#2E3744] focus:border-[#FF7A00]"
+    },
+    "header_strategy": {
+      "visible_nav": "Sticky header with tactical dark frosted glass (bg-[#14171D]/90 backdrop-blur-xl border-b border-[#2E3744])",
+      "hidden_admin_trigger": "Clicking / tapping on the app brand title 'INVENTAIRE OUTILS NFC' opens the secret Admin Password Modal dialog. NO visible login button on public home.",
+      "admin_active_pill": "When admin is authenticated, display a high-visibility tactical badge 'MODE ADMIN ACTIF' with a quick toggle/logout icon."
+    },
+    "bento_grid_admin": "Admin dashboard features key stat tiles (Total Outils, En Sortie, Disponibles, Taux de rotation) followed by quick-filter tabs (Tous, Sortis, Disponibles, Par Catégorie) and a dense data table/card view responsive on mobile."
+  },
+  "nfc_ux_specifications": {
+    "web_nfc_compatibility": "Chrome Android 89+ with NDEFReader API. Graceful fallback: simulated scan selector or direct manual code/reference input (e.g. PERF-042, MEUL-019).",
+    "waiting_animation": {
+      "visual": "Concentric pulsating radar waves in Signal Amber / Cyan with active sound/vibration cue.",
+      "haptic_feedback": "navigator.vibrate([100, 50, 100]) on successful scan and checkout/return confirmation.",
+      "audio_feedback": "Short synthesized Web Audio beep on read/write to confirm operation with gloves/eyes on the tool."
+    },
+    "tag_writing_step": "Admin tool creation provides a prominent 'APPROCHER LE TAG VIERGE' modal step that calls ndef.write({ records: [{ recordType: 'text', data: toolReference }] }) or fallback simulation."
+  },
+  "image_urls": {
+    "tools_and_equipment": [
+      {
+        "url": "https://images.unsplash.com/photo-1518709414768-a88981a4515d?crop=entropy&cs=srgb&fm=jpg&q=85&w=800",
+        "description": "Perceuse sans fil Makita & Meuleuse d'angle pour atelier industriel",
+        "category": "tool_photo_sample_1"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1645651964715-d200ce0939cc?crop=entropy&cs=srgb&fm=jpg&q=85&w=800",
+        "description": "Scie sauteuse et visseuse de précision sur établi",
+        "category": "tool_photo_sample_2"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1708441434498-349b0b5dc8d8?crop=entropy&cs=srgb&fm=jpg&q=85&w=800",
+        "description": "Caisse à outils métallique industrielle et douilles mécanicien",
+        "category": "tool_photo_sample_3"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1745449563046-f75d0bd28f46?crop=entropy&cs=srgb&fm=jpg&q=85&w=800",
+        "description": "Serre-joints et profilés acier d'atelier de ferronnerie",
+        "category": "tool_photo_sample_4"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1606676539940-12768ce0e762?crop=entropy&cs=srgb&fm=jpg&q=85&w=800",
+        "description": "Perforateur électroportatif et marteau d'ajustage",
+        "category": "tool_photo_sample_5"
+      }
+    ]
+  },
+  "components_and_routes": {
+    "public_scanner_view": {
+      "path": "/",
+      "elements": [
+        "Hidden admin trigger on header brand 'Inventaire Outils NFC' (data-testid='header-admin-trigger')",
+        "Giant Scan Button 'SCANNER UN OUTIL' with NFC icon (data-testid='home-big-scan-btn')",
+        "Manual fallback expandable input 'Saisie manuelle de référence' (data-testid='manual-ref-input' and 'manual-ref-submit')",
+        "NFC waiting radar pulse animation modal with cancel button (data-testid='nfc-scan-modal')",
+        "Recent activity strip (last 3 returns/checkouts) for instant reassurance in the shop"
+      ]
+    },
+    "tool_action_sheet": {
+      "elements": [
+        "Tool Photo banner + Status badge (DISPONIBLE or SORTI)",
+        "Reference, Name, Category, Storage Rack/Emplacement",
+        "If DISPONIBLE -> Checkout panel: Borrower dropdown + quick 'Ajouter un emprunteur (+ Nom, Téléphone)' button, optional note, giant button 'CONFIRMER LA SORTIE' (data-testid='confirm-checkout-btn')",
+        "If SORTI -> Return panel: Shows current borrower name and phone (with click-to-call 'tel:' link), checkout timestamp, giant button 'CONFIRMER LE RETOUR' (data-testid='confirm-return-btn')"
+      ]
+    },
+    "admin_password_modal": {
+      "elements": [
+        "Secret Dialog opened by tapping header title",
+        "Password field (default password pre-seeded e.g. 'admin123' with clear hint for demo testing)",
+        "Submit button 'DÉVERROUILLER L'ACCÈS ADMIN' (data-testid='admin-login-submit-btn')",
+        "Error message with vibration trigger on wrong code"
+      ]
+    },
+    "admin_console": {
+      "tabs": [
+        "Tableau de bord (KPIs, outillage en circulation, alertes retards)",
+        "Parc Outils (Listing avec filtre statut/catégorie, recherche, bouton 'Nouvel Outil')",
+        "Emprunteurs (Gestion des contacts atelier, historique individuel)",
+        "Journal des Mouvements (Logs horodatés avec photo, emprunteur, action sortie/retour)",
+        "Paramètres (Changer mot de passe admin, exporter données JSON/CSV, simulation NFC tag)"
+      ]
+    },
+    "admin_tool_form_with_nfc_write": {
+      "elements": [
+        "Photo capture (Camera live capture or file upload)",
+        "Tool Name, Ref code, Category, Rack location",
+        "Save & Launch 'APPROCHER LE TAG NTAG213 POUR ENREGISTRER' NFC write sequence (data-testid='nfc-write-start-btn')",
+        "Direct fallback write simulator for desktop browsers"
+      ]
+    }
+  },
+  "instructions_to_main_agent": [
+    "Build strictly in French as requested ('Inventaire d'Outils NFC', 'Scanner', 'Disponible', 'Sorti', 'Emprunteur', 'Retour', 'Sortie', etc.).",
+    "Keep public home frictionless: no login screen blocking scanner. The big scan button must be immediate.",
+    "Implement the secret admin access: tapping on the app brand title in the header opens the password dialog. Provide standard initial password 'atelier2026' or 'admin123'.",
+    "Ensure glove-friendly ergonomics: mobile buttons must be minimum 64px to 80px high, high contrast, tactile response (haptic navigator.vibrate where supported).",
+    "Include full mock dataset with at least 8 realistic industrial tools (perceuse, meuleuse, perforateur, visseuse choc, niveau laser, poste soudure, etc.) with pre-configured references and real Unsplash photos from image_urls.",
+    "Support both real Web NFC (NDEFReader) on Android Chrome and a clean, realistic interactive 'Simulateur de Tag NFC' with dropdown / one-click test tags so it can be verified on desktop or non-NFC browsers seamlessly.",
+    "All interactive elements must include data-testid attributes for testing."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Never use generic centered AI layouts with plain light backgrounds. This is a tactical workshop app: high contrast dark theme, industrial orange/cyan accents, bold typography.",
+    "Use generous padding inside bordered containers (p-6 or p-8).",
+    "Use 'sonner' for all toast feedback with rich feedback messages (e.g. 'Sortie validée pour Marc D.', 'Outil remis en stock').",
+    "Do not use transparent dropdown menus or unreadable text overlays."
+  ]
+}

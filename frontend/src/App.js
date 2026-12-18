@@ -1,54 +1,53 @@
-import { useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { Toaster } from "sonner";
+import { AdminProvider, useAdmin } from "@/context/AdminContext";
+import { Header } from "@/components/Header";
+import { AdminLoginDialog } from "@/components/AdminLoginDialog";
+import Home from "@/pages/Home";
+import ToolAction from "@/pages/ToolAction";
+import Dashboard from "@/pages/admin/Dashboard";
+import ToolsList from "@/pages/admin/ToolsList";
+import ToolForm from "@/pages/admin/ToolForm";
+import Borrowers from "@/pages/admin/Borrowers";
+import History from "@/pages/admin/History";
+import Settings from "@/pages/admin/Settings";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+const AdminLayout = () => {
+  const { isAdmin } = useAdmin();
+  if (!isAdmin) return <Navigate to="/" replace />;
   return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <Outlet />
     </div>
   );
 };
 
 function App() {
   return (
-    <div className="App">
+    <div className="App grid-bg">
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <AdminProvider>
+          <Header />
+          <main>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/outil/:id" element={<ToolAction />} />
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<Dashboard />} />
+                <Route path="outils" element={<ToolsList />} />
+                <Route path="outils/nouveau" element={<ToolForm />} />
+                <Route path="outils/:id" element={<ToolForm />} />
+                <Route path="emprunteurs" element={<Borrowers />} />
+                <Route path="historique" element={<History />} />
+                <Route path="reglages" element={<Settings />} />
+              </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </main>
+          <AdminLoginDialog />
+          <Toaster theme="dark" position="top-center" richColors toastOptions={{ style: { fontSize: "16px" } }} />
+        </AdminProvider>
       </BrowserRouter>
     </div>
   );

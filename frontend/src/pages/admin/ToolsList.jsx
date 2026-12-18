@@ -1,0 +1,50 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Plus, Search } from "lucide-react";
+import { Btn, Card, Kicker, inputCls } from "@/components/ui-kit";
+import { ToolRow } from "@/components/ToolRow";
+import { api } from "@/lib/api";
+
+const FILTERS = [["", "Tous"], ["available", "Disponibles"], ["out", "Sortis"]];
+
+export default function ToolsList() {
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+  const [tools, setTools] = useState(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => api.get("/tools", { params: { q, status } }).then((r) => setTools(r.data)), 250);
+    return () => clearTimeout(t);
+  }, [q, status]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <Kicker>Parc</Kicker>
+          <h1 className="mt-2 font-display font-black uppercase text-4xl sm:text-5xl tracking-tight">Outils</h1>
+        </div>
+        <Link to="/admin/outils/nouveau"><Btn data-testid="new-tool-btn"><Plus className="h-5 w-5" /> Nouvel outil</Btn></Link>
+      </div>
+      <div className="flex flex-col md:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#64748B]" />
+          <input data-testid="tools-search-input" className={`${inputCls} pl-12`} placeholder="Nom, référence, emprunteur…" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <div className="flex gap-2">
+          {FILTERS.map(([v, l]) => (
+            <button key={v || "all"} data-testid={`tools-filter-${v || "all"}`} onClick={() => setStatus(v)}
+              className={`min-h-[56px] px-4 rounded-xl font-mono text-xs font-bold uppercase tracking-[0.12em] border-2 transition-colors ${status === v ? "bg-[#FF7A00] border-[#FF7A00] text-black" : "border-[#2E3744] text-[#94A3B8] hover:text-white"}`}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="grid lg:grid-cols-2 gap-3" data-testid="tools-list">
+        {tools === null && <div className="text-[#64748B] font-mono">Chargement…</div>}
+        {tools?.length === 0 && <Card className="p-8 text-[#64748B] lg:col-span-2">Aucun outil trouvé.</Card>}
+        {tools?.map((t) => <ToolRow key={t.id} tool={t} />)}
+      </div>
+    </div>
+  );
+}
