@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Search } from "lucide-react";
+import { Nfc, Plus, Search } from "lucide-react";
+import { BatchWrite } from "@/components/BatchWrite";
 import { Btn, Card, Kicker, inputCls } from "@/components/ui-kit";
 import { ToolRow } from "@/components/ToolRow";
 import { ExportButton } from "@/components/ExportButton";
@@ -12,11 +13,13 @@ export default function ToolsList() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [tools, setTools] = useState(null);
+  const [batch, setBatch] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     const t = setTimeout(() => api.get("/tools", { params: { q, status } }).then((r) => setTools(r.data)), 250);
     return () => clearTimeout(t);
-  }, [q, status]);
+  }, [q, status, reload]);
 
   return (
     <div className="space-y-6">
@@ -26,6 +29,9 @@ export default function ToolsList() {
           <h1 className="mt-2 font-display font-black uppercase text-4xl sm:text-5xl tracking-tight">Outils</h1>
         </div>
         <div className="flex flex-wrap gap-3">
+          <Btn data-testid="batch-write-btn" variant="secondary" onClick={() => setBatch(true)} disabled={!tools?.length}>
+            <Nfc className="h-5 w-5" /> Écrire en série
+          </Btn>
           <ExportButton path="/export/tools.csv" filename="inventaire-outils" testId="export-tools-btn" />
           <Link to="/admin/outils/nouveau"><Btn data-testid="new-tool-btn"><Plus className="h-5 w-5" /> Nouvel outil</Btn></Link>
         </div>
@@ -49,6 +55,7 @@ export default function ToolsList() {
         {tools?.length === 0 && <Card className="p-8 text-[#64748B] lg:col-span-2">Aucun outil trouvé.</Card>}
         {tools?.map((t) => <ToolRow key={t.id} tool={t} />)}
       </div>
+      {batch && <BatchWrite tools={tools} onClose={(changed) => { setBatch(false); if (changed) setReload((r) => r + 1); }} />}
     </div>
   );
 }

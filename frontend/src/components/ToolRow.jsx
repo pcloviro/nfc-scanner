@@ -21,6 +21,7 @@ export const ToolRow = ({ tool }) => (
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-display font-black text-lg truncate">{tool.name}</span>
           <StatusBadge status={tool.status} testId={`tool-row-status-${tool.id}`} />
+          {!tool.tag_written_at && <span data-testid={`tool-row-notag-${tool.id}`} className="px-2 py-1 rounded-md border border-[#455367] font-mono text-[10px] uppercase tracking-[0.15em] text-[#64748B]">Sans tag</span>}
         </div>
         <div className="mt-1 text-sm text-[#94A3B8] truncate">
           <span className="font-mono">{tool.reference || tool.id}</span>
