@@ -70,4 +70,5 @@ async def main():
     print(f"Imported {len(docs)} fiches ({len(docs) - cons} outils, {cons} consommables)")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())
