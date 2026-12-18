@@ -1,0 +1,23 @@
+# Inventaire d'outils NFC — PRD
+
+## Problème d'origine
+« Sais tu developper une app capable de lire des tags nfc ? » → app web de suivi des sorties/retours d'outils via tags NFC NTAG213 (plan validé).
+
+## Architecture
+- FastAPI + MongoDB (tools, borrowers, movements, settings), React (CRA) + Tailwind, dark industriel, FR.
+- Web NFC (NDEFReader) : lecture/écriture de l'ID outil en record texte (Chrome Android). Saisie manuelle en secours.
+- Admin unique : mot de passe env ADMIN_PASSWORD, puis modifiable (bcrypt en DB), JWT 30 j.
+- Photos : Emergent Object Storage (compressées côté client), servies par /api/tools/{id}/photo.
+
+## Personas
+Emprunteurs (sans compte) ; administrateur (gestion parc).
+
+## Implémenté (2026-12-18)
+- Accueil public scan + saisie manuelle ; fiche outil après scan ; sortie (liste noms / nouvel emprunteur nom+tél, note) ; retour.
+- Accès admin caché (clic titre) ; tag inconnu → création ; création/édition outil + photo (caméra/galerie) + écriture/réécriture tag ; liste outils (recherche, filtre, tél cliquable) ; emprunteurs CRUD ; historique ; tableau de bord ; changement mot de passe ; suppression outil bloquée si sorti.
+- Tests : backend 28/28, frontend tous parcours OK (NFC réel non testable hors Android).
+
+## Backlog
+- P1 : date de retour prévue + alertes retard ; rappel SMS/WhatsApp ; photo état au retour ; export CSV.
+- P2 : multi-sites, entretien/contrôles, stats, hors-ligne.
+- Mineurs : rate-limit login basé sur X-Forwarded-For ; validation tél côté admin ; confirmation suppression emprunteur (dialog natif) ; pré-remplir la référence depuis ?code.

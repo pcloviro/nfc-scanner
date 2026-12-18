@@ -1,0 +1,38 @@
+{
+  "summary": "First full test run (backend + frontend) of the NFC tool checkout/return app (French UI). Backend: 28/28 pytest tests passed: auth, 401 guards, tool CRUD and 409 on duplicate reference (case-insensitive), photo upload (jpeg/png, 400 on pdf, 413 on more than 8MB, 401 without auth), public photo read with matching bytes and content-type, lookup by id/reference/serial, public checkout/return with 409s, public borrowers returning only id+name, borrower rename carried over to tools, 409 when deleting a borrower who still has a tool out, movements and stats. Frontend (Playwright, desktop 1920 + mobile 390): every requested flow passed: home scan button + NFC-unsupported notice + toast, unknown-reference alert, admin login (error on wrong password, then dashboard), admin unknown code opening /admin/outils/nouveau, tool creation with photo leading to the 'NFC indisponible' screen and then 'Plus tard' to the tool sheet, photo shown after reload, public checkout with a new borrower, return (show-return then confirm-return), checkout again with an existing borrower, 'Fiche de l'outil' link for admin only, tools search and filters with tel: link, borrower add/edit/delete plus the 409 toast, history filters, settings errors (only mismatch and wrong current password tried, password NOT changed), tool delete, logout, /admin blocked after logout. No functional bugs found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "DELETE /api/tools/{id}", "issue": "A tool that is currently out (checked out) can be deleted with no guard or warning, and the open loan disappears silently. The photo object in storage is not cleaned up either (orphan file)."},
+      {"endpoint": "POST /api/auth/login", "issue": "The rate limit key is taken from the client-supplied X-Forwarded-For first value, so it can be bypassed by spoofing the header. The LOGIN_FAILS store is in memory only (per process)."},
+      {"endpoint": "POST /api/borrowers, PUT /api/borrowers/{id}", "issue": "Admin borrower create/update does not check the phone format, while public checkout does (regex). Inconsistent."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin > Emprunteurs", "issues": ["Borrower delete uses the browser's native window.confirm instead of the shadcn AlertDialog used for tool delete (inconsistent look)."]},
+      {"screen": "Admin > Nouvel outil (from unknown manual code)", "issues": ["The scanned or typed code is passed as ?code=... but not pre-filled into the Référence field. Pre-filling would help."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_tool_tracker_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: block deleting a tool that is out (409) or warn in the delete dialog, and delete the stored photo when a tool is deleted",
+    "Optional: pre-fill the reference with the ?code param in ToolForm",
+    "Optional: replace window.confirm in Borrowers with an AlertDialog",
+    "Optional: rate-limit login on request.client.host or the last trusted proxy hop"
+  ],
+  "critical_code_review_comments": [
+    "server.py is about 470 lines, clean: _id excluded everywhere, Pydantic validation, sensible status codes, atomic status-guarded updates for checkout and return.",
+    "Movements store a snapshot of borrower_phone, so a borrower rename does not reach old history rows (acceptable for an audit log).",
+    "Public tool payload correctly leaves out borrower_phone and notes."
+  ],
+  "updated_files": ["/app/backend/tests/test_tool_tracker_api.py"],
+  "success_rate": {"backend": "100% (28/28)", "frontend": "100% of tested flows"},
+  "test_credentials": "Admin password from env ADMIN_PASSWORD (works). It was not changed.",
+  "seed_data_creation": "No seed data. Every TEST_ tool and borrower created was deleted by id (DB now has 0 tools and 0 borrowers). About 11 movement rows with TEST_ tool and borrower names remain in db.movements, because the app has no movement delete API (history is kept by design).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the backend tests with: REACT_APP_BACKEND_URL=... pytest /app/backend/tests/test_tool_tracker_api.py -n 0 (TestFlow tests depend on each other in order). Real NFC hardware was not tested: only the desktop fallback ('NFC indisponible') and manual entry were. A PDF upload is not applicable (photo-only, PDF rejected with 400 by design). ToolRow nested testids (tool-row-status-*, tool-row-phone-*) also match the [data-testid^=tool-row-] prefix, so count rows carefully."
+}

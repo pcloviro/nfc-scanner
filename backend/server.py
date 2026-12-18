@@ -340,6 +340,8 @@ async def update_tool(tool_id: str, body: ToolIn, _=Depends(require_admin)):
 
 @api.delete("/tools/{tool_id}")
 async def delete_tool(tool_id: str, _=Depends(require_admin)):
+    if await db.tools.find_one({"id": tool_id, "status": "out"}):
+        raise HTTPException(409, "Cet outil est sorti : enregistrez son retour avant de le supprimer")
     res = await db.tools.delete_one({"id": tool_id})
     if res.deleted_count == 0:
         raise HTTPException(404, "Outil introuvable")
