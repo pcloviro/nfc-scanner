@@ -12,7 +12,7 @@ const NAV = [
 ];
 
 const AdminNav = () => (
-  <nav className="max-w-6xl mx-auto px-3 sm:px-6 flex gap-1 overflow-x-auto pb-2 -mt-1" data-testid="admin-nav">
+  <nav className="max-w-6xl mx-auto px-3 sm:px-6 flex flex-wrap gap-1 pb-2 -mt-1" data-testid="admin-nav">
     <NavLink to="/" end data-testid="nav-scan" className={({ isActive }) => navCls(isActive)}>Scanner</NavLink>
     {NAV.map(([to, label, id]) => (
       <NavLink key={to} to={to} end={to === "/admin"} data-testid={id} className={({ isActive }) => navCls(isActive)}>
@@ -23,7 +23,7 @@ const AdminNav = () => (
 );
 
 const navCls = (a) =>
-  `whitespace-nowrap px-4 py-2.5 rounded-lg font-mono text-xs uppercase tracking-[0.15em] font-bold transition-colors ${
+  `whitespace-nowrap px-3 sm:px-4 py-2.5 rounded-lg font-mono text-xs uppercase tracking-[0.15em] font-bold transition-colors ${
     a ? "bg-[#FF7A00] text-black" : "text-[#94A3B8] hover:text-white hover:bg-white/5"
   }`;
 

@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend-only retest of the bug report 'no photos in the tools list / some tools are missing Sans tag'. Mobile 390x844, Admin > Outils: all 274 rows checked with bounding boxes. Every row, status badge and 'Sans tag' badge lies within the 390px viewport (0 out of bounds, document scrollWidth=390), and 274/274 rows have a status badge and a tool-row-notag badge. All 274 rows had the dashed Photo button. A 64x64 JPEG uploaded through the hidden input in the first row returned POST /api/tools/16644C235FF2/photo 200, the button was replaced by the img (naturalWidth 64), and the photo was still shown after a page reload. Desktop 1920: 274 rows, all badges inside their cards, the new photo shows, no overflow. Dashboard, History and Borrowers on mobile have no horizontal overflow (scrollWidth=390, no element sticking out). batch-write-btn still opens batch-intro. Fix verified.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin nav on mobile", "issues": ["The tab bar scrolls sideways (overflow-x:auto): 'Emprunteurs' is cut off at the right edge, and 'Historique' and 'Réglages' are off-screen with no scroll hint (fade or arrow). Users may not find them."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: add a scroll hint (fade gradient) or wrap the mobile admin nav tabs so that Historique and Réglages can be found"],
+  "critical_code_review_comments": [
+    "ToolRow RowPhoto: the hidden file input sits inside the <button>. Clicking it calls input.click(), and the click bubbles back to the button, which works but is fragile. A <label> wrapping the input would be cleaner.",
+    "ToolsList renders all 274 rows at once with no pagination. This is fine for now, but expect slow scrolling on low-end phones as the inventory grows."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "test_credentials": "Admin password read from env ADMIN_PASSWORD via UI login. Not changed.",
+  "seed_data_creation": "One photo (a 64x64 solid orange JPEG) was left on tool 16644C235FF2 'Mètre dérouleur 5m #1' (METR-001). No tools were created or deleted. A 'TEST X' borrower and TEST_ movements from earlier runs are still in the DB. They were not created in this run.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Count the rows with the selector '[data-testid=\"tools-list\"] > div[data-testid^=\"tool-row-\"]' to avoid matching the nested testids. Upload with set_input_files on '[data-testid=\"tool-row-add-photo-<id>\"] input[type=file]'. In browser_automation, use plain literal screenshot filenames (an f-string path with replace() broke the tool's path rewriting)."
+}
