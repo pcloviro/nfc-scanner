@@ -50,10 +50,10 @@ export default function ToolsList() {
           ))}
         </div>
       </div>
-      <div className="grid lg:grid-cols-2 gap-3" data-testid="tools-list">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3" data-testid="tools-list">
         {tools === null && <div className="text-[#64748B] font-mono">Chargement…</div>}
         {tools?.length === 0 && <Card className="p-8 text-[#64748B] lg:col-span-2">Aucun outil trouvé.</Card>}
-        {tools?.map((t) => <ToolRow key={t.id} tool={t} />)}
+        {tools?.map((t) => <ToolRow key={t.id} tool={t} onUpdated={(u) => setTools((l) => l.map((x) => (x.id === u.id ? u : x)))} />)}
       </div>
       {batch && <BatchWrite tools={tools} onClose={(changed) => { setBatch(false); if (changed) setReload((r) => r + 1); }} />}
     </div>

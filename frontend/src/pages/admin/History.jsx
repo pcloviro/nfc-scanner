@@ -29,7 +29,7 @@ export default function History() {
           </button>
         ))}
       </div>
-      <div className="grid lg:grid-cols-2 gap-3" data-testid="history-list">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3" data-testid="history-list">
         {shown?.length === 0 && <Card className="p-8 text-[#64748B] lg:col-span-2">Aucun mouvement.</Card>}
         {shown?.map((m) => <MovementRow key={m.id} m={m} />)}
       </div>

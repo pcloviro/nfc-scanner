@@ -37,8 +37,8 @@ export default function Dashboard() {
         <Stat label="Emprunteurs" value={s?.borrowers ?? "–"} accent="#FF7A00" testId="stat-borrowers" />
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
-        <section>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="min-w-0">
           <h2 className="font-display font-black uppercase text-lg mb-3">Outils en circulation</h2>
           <div className="space-y-3" data-testid="dash-out-tools">
             {s?.out_tools?.length ? s.out_tools.map((t) => <ToolRow key={t.id} tool={t} />) : (
@@ -46,7 +46,7 @@ export default function Dashboard() {
             )}
           </div>
         </section>
-        <section>
+        <section className="min-w-0">
           <h2 className="font-display font-black uppercase text-lg mb-3">Derniers mouvements</h2>
           <div className="space-y-3" data-testid="dash-recent">
             {s?.recent?.length ? s.recent.map((m) => <MovementRow key={m.id} m={m} />) : (

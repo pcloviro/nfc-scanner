@@ -57,7 +57,7 @@ export default function Borrowers() {
         </div>
         <Btn data-testid="add-borrower-btn" onClick={() => setEdit({})}><Plus className="h-5 w-5" /> Ajouter</Btn>
       </div>
-      <div className="grid md:grid-cols-2 gap-3" data-testid="borrowers-list">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid="borrowers-list">
         {list?.length === 0 && <Card className="p-8 text-[#64748B] md:col-span-2">Aucun emprunteur. Ils sont ajoutés automatiquement lors d'une sortie.</Card>}
         {list?.map((b) => (
           <Card key={b.id} data-testid={`borrower-row-${b.id}`} className="p-4 flex items-center gap-3">

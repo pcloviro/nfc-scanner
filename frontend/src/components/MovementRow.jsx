@@ -7,7 +7,7 @@ import { fmtDate } from "@/lib/format";
 export const MovementRow = ({ m }) => {
   const out = m.type === "out";
   return (
-    <Card data-testid={`movement-${m.id}`} className="p-3 flex gap-3 items-center">
+    <Card data-testid={`movement-${m.id}`} className="min-w-0 p-3 flex gap-3 items-center">
       <Link to={`/admin/outils/${m.tool_id}`} className="shrink-0">
         <ToolPhoto id={m.tool_id} tool={m} className="h-14 w-14 rounded-lg" iconSize="h-6 w-6" />
       </Link>

@@ -164,7 +164,7 @@ export default function ToolForm() {
       {!isNew && history.length > 0 && (
         <section>
           <h2 className="font-display font-black uppercase text-lg mb-3">Mouvements de cet outil</h2>
-          <div className="grid lg:grid-cols-2 gap-3">{history.map((m) => <MovementRow key={m.id} m={m} />)}</div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">{history.map((m) => <MovementRow key={m.id} m={m} />)}</div>
         </section>
       )}
 
