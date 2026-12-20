@@ -27,6 +27,7 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 from storage import APP_NAME, get_object, put_object  # noqa: E402
+import sheet_import  # noqa: E402
 
 client = AsyncIOMotorClient(os.environ['MONGO_URL'])
 db = client[os.environ['DB_NAME']]
@@ -495,6 +496,23 @@ async def export_movements(_=Depends(require_admin)):
              m.get("tool_reference", ""), m.get("borrower_name", ""), m.get("borrower_phone", ""), m.get("note", "")]
             for m in docs]
     return to_csv(["Date", "Mouvement", "Outil", "Référence", "Emprunteur", "Téléphone", "Note"], rows)
+
+
+@api.post("/admin/import-sheet")
+async def start_sheet_import(_=Depends(require_admin)):
+    if sheet_import.STATUS.get("state") == "running":
+        raise HTTPException(409, "Import déjà en cours")
+    app.state.import_task = asyncio.create_task(sheet_import.run_import(
+        db, os.environ["GOOGLESHEETS_CONNECTION_ID"], os.environ["INVENTORY_SHEET_ID"]))
+    return {"ok": True}
+
+
+@api.get("/admin/import-sheet")
+async def sheet_import_status(_=Depends(require_admin)):
+    total = await db.tools.count_documents({"import_batch": sheet_import.BATCH})
+    photos = await db.tools.count_documents({"import_batch": sheet_import.BATCH, "has_photo": True})
+    return {**{k: v for k, v in sheet_import.STATUS.items() if k != "started_at"},
+            "imported_tools": total, "imported_with_photo": photos}
 
 
 app.include_router(api)

@@ -1,11 +1,12 @@
 import "@/App.css";
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AdminProvider, useAdmin } from "@/context/AdminContext";
 import { Header } from "@/components/Header";
 import { AdminLoginDialog } from "@/components/AdminLoginDialog";
 import Home from "@/pages/Home";
 import ToolAction from "@/pages/ToolAction";
+import Kiosk from "@/pages/Kiosk";
 import Dashboard from "@/pages/admin/Dashboard";
 import ToolsList from "@/pages/admin/ToolsList";
 import ToolForm from "@/pages/admin/ToolForm";
@@ -23,15 +24,27 @@ const AdminLayout = () => {
   );
 };
 
+function Chrome({ children }) {
+  const { pathname } = useLocation();
+  const kiosk = pathname === "/borne";
+  return (
+    <>
+      {!kiosk && <Header />}
+      <main>{children}</main>
+      {!kiosk && <AdminLoginDialog />}
+    </>
+  );
+}
+
 function App() {
   return (
     <div className="App grid-bg">
       <BrowserRouter>
         <AdminProvider>
-          <Header />
-          <main>
+          <Chrome>
             <Routes>
               <Route path="/" element={<Home />} />
+              <Route path="/borne" element={<Kiosk />} />
               <Route path="/outil/:id" element={<ToolAction />} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<Dashboard />} />
@@ -44,8 +57,7 @@ function App() {
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </main>
-          <AdminLoginDialog />
+          </Chrome>
           <Toaster theme="dark" position="top-center" richColors toastOptions={{ style: { fontSize: "16px" } }} />
         </AdminProvider>
       </BrowserRouter>

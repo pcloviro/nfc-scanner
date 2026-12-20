@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { KeyRound, LogOut } from "lucide-react";
+import { KeyRound, LogOut, MonitorSmartphone } from "lucide-react";
+import { SheetImportCard } from "@/components/SheetImportCard";
 import { Btn, Card, Field, Kicker, inputCls } from "@/components/ui-kit";
 import { useAdmin } from "@/context/AdminContext";
 import { api, errMsg } from "@/lib/api";
@@ -41,6 +42,10 @@ export default function Settings() {
           <Btn data-testid="change-password-submit" type="submit" className="w-full" loading={busy}>Mettre à jour</Btn>
         </form>
       </Card>
+      <Link to="/borne" data-testid="settings-kiosk-link" className="block">
+        <Btn variant="secondary" className="w-full"><MonitorSmartphone className="h-5 w-5" /> Lancer le mode borne</Btn>
+      </Link>
+      <SheetImportCard />
       <Btn data-testid="settings-logout-btn" variant="secondary" className="w-full" onClick={() => { logout(); nav("/"); }}>
         <LogOut className="h-5 w-5" /> Se déconnecter
       </Btn>
