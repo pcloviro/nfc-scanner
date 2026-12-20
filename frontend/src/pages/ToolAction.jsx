@@ -4,6 +4,7 @@ import { ArrowLeft, FileText, MapPin, Nfc, Tag } from "lucide-react";
 import { Btn, Card, StatusBadge, ToolPhoto } from "@/components/ui-kit";
 import { CheckoutForm } from "@/components/CheckoutForm";
 import { ReturnPanel } from "@/components/ReturnPanel";
+import { ContinuousScan } from "@/components/ContinuousScan";
 import { useAdmin } from "@/context/AdminContext";
 import { api, errMsg } from "@/lib/api";
 
@@ -20,6 +21,7 @@ export default function ToolAction() {
   const [flash, setFlash] = useState(null);
 
   const load = useCallback(() => {
+    setTool(null); setError(""); setFlash(null);
     api.get(`/public/tools/${id}`).then((r) => setTool(r.data)).catch((e) => setError(errMsg(e)));
   }, [id]);
   useEffect(load, [load]);
@@ -70,9 +72,12 @@ export default function ToolAction() {
       </div>
 
       {flash && (
-        <Link to="/" className="block mt-4">
-          <Btn data-testid="scan-another-btn" variant="secondary" className="w-full">Scanner un autre outil</Btn>
-        </Link>
+        <>
+          <ContinuousScan currentId={tool.id} />
+          <Link to="/" className="block mt-4">
+            <Btn data-testid="scan-another-btn" variant="secondary" className="w-full">Retour à l'accueil</Btn>
+          </Link>
+        </>
       )}
     </div>
   );

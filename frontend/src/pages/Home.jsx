@@ -1,17 +1,14 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Keyboard, Nfc, Search, TriangleAlert } from "lucide-react";
 import { NfcOverlay } from "@/components/NfcOverlay";
 import { Btn, Card, Kicker, inputCls } from "@/components/ui-kit";
-import { useAdmin } from "@/context/AdminContext";
-import { api, errMsg } from "@/lib/api";
+import { useTagResolver } from "@/hooks/useTagResolver";
 import { feedback } from "@/lib/feedback";
 import { nfcErrorText, nfcSupported, scanTag } from "@/lib/nfc";
 
 export default function Home() {
-  const { isAdmin } = useAdmin();
-  const nav = useNavigate();
+  const resolveTag = useTagResolver();
   const [scanning, setScanning] = useState(false);
   const [manual, setManual] = useState("");
   const [busy, setBusy] = useState(false);
@@ -22,23 +19,9 @@ export default function Home() {
 
   const resolve = async (code, serial = "") => {
     setBusy(true);
-    try {
-      const { data } = await api.get("/public/lookup", { params: { code, serial } });
-      feedback("scan");
-      nav(`/outil/${data.id}`);
-    } catch (e) {
-      if (e?.response?.status === 404 && isAdmin && (serial || code)) {
-        feedback("scan");
-        toast("Tag inconnu : création d'un nouvel outil");
-        nav(`/admin/outils/nouveau?${new URLSearchParams({ serial, code })}`);
-      } else {
-        feedback("error");
-        if (e?.response?.status === 404) setUnknown(true);
-        else toast.error(errMsg(e));
-      }
-    } finally {
-      setBusy(false);
-    }
+    const r = await resolveTag(code, serial);
+    if (r === "unknown") setUnknown(true);
+    setBusy(false);
   };
 
   const startScan = async () => {

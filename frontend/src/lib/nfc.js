@@ -25,6 +25,17 @@ export function scanTag(signal, onError) {
   });
 }
 
+// Keeps one scan session open and calls onTag for every read
+export function listenTags(signal, onTag, onError) {
+  const r = getReader();
+  r.onreading = (e) => {
+    const rec = (e.message?.records || []).find((x) => x.recordType === "text");
+    onTag({ code: rec ? decodeText(rec) : "", serial: e.serialNumber || "" });
+  };
+  r.onreadingerror = () => onError?.();
+  return r.scan({ signal });
+}
+
 // Writes the tool id; resolves with the tag serial when it could be read
 export async function writeTag(toolId, signal) {
   const r = getReader();
