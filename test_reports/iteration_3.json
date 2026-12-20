@@ -1,0 +1,19 @@
+{
+  "summary": "Frontend-only retest of the Android bug 'after a checkout and a return I can no longer scan, it stays on Outil non enregistré'. Tests ran on preview in a 390x844 viewport with a mocked window.NDEFReader. The mock counts instances and flags any scan() call made while the previous scan signal was still active, which real Chrome rejects with InvalidStateError. Scenario A (public), 16/16 passed: readingerror shows nfc-scan-hint and the overlay stays open; the next read opens /outil/<id>. Checkout with TEST_NFC worked, then the return. After that, 5 more scans of the same and other tools all opened the right page, with readingerror before some of them. Cancel closes the overlay without the unknown alert, and the next scan works. An unknown tag in public mode shows unknown-tool-alert, and the scan after it still works. Scenario B (admin), 18/18 passed: login, readingerror hint, checkout and return, 3 more scans all correct. Unknown tag ZZZ/04:zz goes to /admin/outils/nouveau?serial=04%3Azz&code=ZZZ; nothing was saved. A read with no records and no serial shows unknown-tool-alert and closes the overlay. Batch write with search 'Hache' covered 1 tool; the mock write ran, the serial was captured and the summary read '1 tag(s) écrit(s) sur 1'. Home scans after the batch still worked, readingerror included. Both runs used a single NDEFReader instance and had 0 overlapping scan() calls. Fix verified.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "nfc.js scanTag: an abort listener is added to each signal but never removed. This is harmless because every scan gets a new AbortController.",
+    "The shared reader keeps the onreading handler of the last scan. If a scan is still running when the user leaves Home (for example via the header nav while the overlay is open), Home does not abort it on unmount. On real Chrome the next scan() could then fail with InvalidStateError ('A scan() operation is ongoing'). Suggestion: add useEffect(() => () => ctrl.current?.abort(), []) in Home.jsx. Low risk, because the overlay covers the screen while scanning.",
+    "A mock cannot reproduce real tag glitches. Please confirm on a real Android device with a NTAG213."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% (34/34 checks)"},
+  "test_credentials": "Admin password read from env ADMIN_PASSWORD, not printed or changed.",
+  "seed_data_creation": "Checkout and return were done on tools 16644C235FF2 and 45340480ACFF; all tools are back to available, none are out. Tool 2BAAEA4A521B ('Hache') now has tag_written_at=2026-12-20T18:13:03 and tag_serial='04:ha:ch' from the mock batch write; this should be reset. Borrowers TEST_NFC and TEST_NFC_ADMIN were created, then deleted by id. Their checkout and return movements are still in the history.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Mock: add_init_script defines a class NDEFReader whose scan() sets window.__r=this and resolves; trigger reads with window.__r.onreading({serialNumber, message:{records:[{recordType:'text',encoding:'utf-8',data:new TextEncoder().encode(id)}]}}) and errors with window.__r.onreadingerror(new Event('readingerror')). Wait about 150ms after the overlay appears before firing. Select a new borrower with select_option('[data-testid=borrower-select]','__new__'). Tool ids used: 16644C235FF2, C4C2E32B41A3, AA3240884BB7, 45340480ACFF, 0954E1E8F769."
+}
