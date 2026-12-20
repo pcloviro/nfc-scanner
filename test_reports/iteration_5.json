@@ -1,0 +1,39 @@
+{
+  "summary": "Tested the Google Sheet import (backend and Réglages UI) and the /borne kiosk on preview. Backend, 3/3 pytest passed. GET and POST /api/admin/import-sheet return 401 without a token. GET returns imported_tools=274 and imported_with_photo=272, with no started_at. POST returns {ok:true} and the status goes to running. A second POST while it runs returns 409 'Import déjà en cours'. The import finishes as done in about 6s with tools_created=0, photos=0 and photos_total=98. GET /api/tools stays at 274, so there are no duplicates. Réglages UI: sheet-import-status shows '274 · 272'. sheet-import-btn shows 'IMPORT EN COURS' and 'Lecture du fichier…', then 'Import terminé · 0 outil(s) créé(s), 0 photo(s) ajoutée(s)'. settings-kiosk-link opens /borne. Kiosk at 768x1024 with the NDEFReader mock (single window.__r, counts overlapping scans); all checks passed. There is no app header on /borne. kiosk-start-btn leads to kiosk-idle with the radar and 'Approchez un outil'. A valid tag opens kiosk-tool with photo, name and status 'Disponible'. Scanning a second tool while the first is open switches to it. kiosk-cancel-btn returns to idle. An unknown tag shows a red 'Outil non enregistré' and scanning continues. readingerror and blank tags show 'Lecture incomplète…' and scanning continues. Checkout with new borrower TEST_KIOSK goes to idle with a green 'Sortie : Mètre dérouleur 5m #1'. Scanning the tool again shows return-panel, and the return goes to idle with 'Retour : …'. kiosk-exit-link goes to / with the header back and aborts the scan. Home scan then works and opens /outil/<id>. Restarting /borne works. There was 1 NDEFReader instance and 0 overlapping scan() calls. Desktop without NDEFReader shows kiosk-unsupported and a disabled start button. The import was run 2 times in total.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "POST /api/admin/import-sheet", "issue": "Small race: STATUS['state']='running' is set inside the task, not in the request handler. Two POSTs arriving before the task first runs can both pass the 409 check and start two imports. Set STATUS to running in the handler before create_task. The find_one(import_batch) guard limits the damage, but two concurrent first runs could both insert_many."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/borne idle", "issues": [
+        "The 'Lecture incomplète, réapprochez le tag' notice never clears; it was still visible after 7s. The other notices clear after NOTICE_MS (6s). Add the same timeout in onError.",
+        "On a 768px tablet the expanding radar ring crosses the 'APPROCHEZ UN OUTIL' heading (cosmetic).",
+        "The 'Quitter' link (#64748B, text-xs) has low contrast. This may be intended, to stop accidental exits."
+      ]},
+      {"screen": "/borne tool view", "issues": [
+        "An unknown tag scanned while a tool's checkout form is open closes the form, and any half-typed borrower data is lost. Consider keeping the tool view and only showing the error.",
+        "Sonner toasts ('Sortie validée pour…', 'Outil remis en stock') show on top of the kiosk header and stay on Home after exit. The on-screen kiosk-notice already covers this, so consider hiding the toasts in the kiosk."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_sheet_import.py", "/app/test_reports/pytest/pytest_sheet_import.xml"],
+  "action_items": [
+    "Optional: set sheet_import.STATUS state to running synchronously in POST /admin/import-sheet to close the double-start race",
+    "Optional: auto-clear the readingerror notice in the kiosk after NOTICE_MS",
+    "Optional UX: in the kiosk, do not close an open tool view when an unknown tag is scanned, and hide the toasts"
+  ],
+  "critical_code_review_comments": [
+    "useWakeLock: if the wakeLock.request promise resolves after cleanup, the lock is never released. Add a cancelled flag.",
+    "run_import idempotency for tools depends only on whether any doc with import_batch exists. If insert_many fails partway, a rerun will not fill the missing tools.",
+    "Kiosk onTag has no in-flight guard. Two fast reads can resolve out of order and show the earlier tool."
+  ],
+  "updated_files": ["/app/backend/tests/test_sheet_import.py"],
+  "success_rate": {"backend": "100% (3/3)", "frontend": "100% of requested checks"},
+  "test_credentials": "Admin password read from env ADMIN_PASSWORD, not printed or changed.",
+  "seed_data_creation": "Tool 16644C235FF2 was checked out to TEST_KIOSK and returned. Borrower TEST_KIOSK was deleted by id. Its movements are still in the history. All tools are available and the total is still 274.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest with -n 0 (pytest.ini adds xdist args). The import is fast (about 6s) when everything is already imported. The kiosk mock is the same as in iteration_4, plus window.__tag(id, serial) as a helper. Kiosk text renders uppercase through CSS."
+}

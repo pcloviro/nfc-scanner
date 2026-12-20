@@ -55,6 +55,12 @@ export default function Kiosk() {
   const [notice, setNotice] = useState(null);
   const [error, setError] = useState("");
   const timer = useRef(null);
+  const noticeTimer = useRef(null);
+  const flashNotice = useCallback((n) => {
+    setNotice(n);
+    clearTimeout(noticeTimer.current);
+    noticeTimer.current = setTimeout(() => setNotice(null), NOTICE_MS);
+  }, []);
   useWakeLock(started);
 
   const toIdle = useCallback((n = null, delay = 0) => {
@@ -63,29 +69,30 @@ export default function Kiosk() {
   }, []);
 
   const onTag = useCallback(async ({ code, serial }) => {
-    clearTimeout(timer.current);
     try {
       const { data } = await api.get("/public/lookup", { params: { code, serial } });
       feedback("scan");
       setNotice(null);
       setTool(data);
+      clearTimeout(timer.current);
       timer.current = setTimeout(() => toIdle(), IDLE_AFTER_INACTIVITY);
     } catch {
       feedback("error");
-      setTool(null);
-      setNotice({ ok: false, text: "Outil non enregistré" });
-      timer.current = setTimeout(() => setNotice(null), NOTICE_MS);
+      flashNotice({ ok: false, text: "Outil non enregistré" });
     }
-  }, [toIdle]);
+  }, [toIdle, flashNotice]);
 
   useEffect(() => {
     if (!started) return;
     const ctrl = new AbortController();
-    const onError = () => { feedback("error"); setNotice({ ok: false, text: "Lecture incomplète, réapprochez le tag" }); };
+    const onError = () => {
+      feedback("error");
+      flashNotice({ ok: false, text: "Lecture incomplète, réapprochez le tag" });
+    };
     listenTags(ctrl.signal, (t) => (t.code || t.serial ? onTag(t) : onError()), onError)
       .catch((e) => { if (!ctrl.signal.aborted) { setError(e?.message || "NFC indisponible"); setStarted(false); } });
-    return () => { ctrl.abort(); clearTimeout(timer.current); };
-  }, [started, onTag]);
+    return () => { ctrl.abort(); clearTimeout(timer.current); clearTimeout(noticeTimer.current); };
+  }, [started, onTag, flashNotice]);
 
   const start = () => {
     setError("");
@@ -96,8 +103,7 @@ export default function Kiosk() {
   const onDone = (t, kind) => {
     clearTimeout(timer.current);
     setTool(null);
-    setNotice({ ok: true, text: kind === "out" ? `Sortie : ${t.name}` : `Retour : ${t.name}` });
-    timer.current = setTimeout(() => setNotice(null), NOTICE_MS);
+    flashNotice({ ok: true, text: kind === "out" ? `Sortie : ${t.name}` : `Retour : ${t.name}` });
   };
 
   return (
@@ -121,7 +127,12 @@ export default function Kiosk() {
           </Btn>
         </div>
       ) : tool ? (
-        <ToolView key={tool.id + tool.status} tool={tool} onDone={onDone} onClose={() => toIdle()} />
+        <>
+          {notice && !notice.ok && (
+            <div data-testid="kiosk-tool-notice" className="mx-auto mt-2 px-5 py-3 rounded-xl border-2 border-[#FF3B30] text-[#FF3B30] bg-[#FF3B30]/10 font-display font-black uppercase">{notice.text}</div>
+          )}
+          <ToolView key={tool.id + tool.status} tool={tool} onDone={onDone} onClose={() => toIdle()} />
+        </>
       ) : (
         <Idle notice={notice} />
       )}

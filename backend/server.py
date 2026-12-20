@@ -502,6 +502,8 @@ async def export_movements(_=Depends(require_admin)):
 async def start_sheet_import(_=Depends(require_admin)):
     if sheet_import.STATUS.get("state") == "running":
         raise HTTPException(409, "Import déjà en cours")
+    sheet_import.STATUS.clear()
+    sheet_import.STATUS.update({"state": "running", "step": "Démarrage"})
     app.state.import_task = asyncio.create_task(sheet_import.run_import(
         db, os.environ["GOOGLESHEETS_CONNECTION_ID"], os.environ["INVENTORY_SHEET_ID"]))
     return {"ok": True}
