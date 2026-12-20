@@ -16,6 +16,7 @@ export default function Home() {
   const [manual, setManual] = useState("");
   const [busy, setBusy] = useState(false);
   const [unknown, setUnknown] = useState(false);
+  const [scanHint, setScanHint] = useState("");
   const ctrl = useRef(null);
   const supported = nfcSupported();
 
@@ -44,11 +45,16 @@ export default function Home() {
     setUnknown(false);
     if (!supported) return toast.error("NFC indisponible : utilisez Chrome sur Android, ou la saisie manuelle.");
     ctrl.current = new AbortController();
+    setScanHint("");
     setScanning(true);
     try {
-      const { code, serial } = await scanTag(ctrl.current.signal);
+      const { code, serial } = await scanTag(ctrl.current.signal, () => {
+        feedback("error");
+        setScanHint("Lecture incomplète : retirez le tag puis réapprochez-le, sans bouger.");
+      });
       ctrl.current.abort();
       setScanning(false);
+      if (!code && !serial) { feedback("error"); setUnknown(true); return; }
       await resolve(code, serial);
     } catch (e) {
       setScanning(false);
@@ -118,7 +124,11 @@ export default function Home() {
         </form>
       </Card>
 
-      <NfcOverlay open={scanning} title="Approchez le tag" subtitle="Placez le tag de l'outil contre le dos du téléphone." onCancel={cancel} />
+      <NfcOverlay open={scanning} title="Approchez le tag" subtitle="Placez le tag de l'outil contre le dos du téléphone." onCancel={cancel}>
+        {scanHint && (
+          <p data-testid="nfc-scan-hint" className="mt-5 px-4 py-3 rounded-xl border border-[#FF7A00]/50 bg-[#FF7A00]/10 text-[#FFB27A] text-center max-w-sm">{scanHint}</p>
+        )}
+      </NfcOverlay>
     </div>
   );
 }

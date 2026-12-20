@@ -1,5 +1,8 @@
 export const nfcSupported = () => typeof window !== "undefined" && "NDEFReader" in window;
 
+let reader = null;
+const getReader = () => (reader = reader || new window.NDEFReader());
+
 const decodeText = (rec) => {
   try {
     return new TextDecoder(rec.encoding || "utf-8").decode(rec.data).trim();
@@ -8,30 +11,32 @@ const decodeText = (rec) => {
   }
 };
 
-// Resolves on first tag read: { code, serial }
-export function scanTag(signal) {
+// Resolves on first successful read: { code, serial }. Read errors keep the scan alive and call onError.
+export function scanTag(signal, onError) {
   return new Promise((resolve, reject) => {
-    const reader = new window.NDEFReader();
-    reader.onreading = (e) => {
-      const rec = (e.message?.records || []).find((r) => r.recordType === "text");
+    const r = getReader();
+    r.onreading = (e) => {
+      const rec = (e.message?.records || []).find((x) => x.recordType === "text");
       resolve({ code: rec ? decodeText(rec) : "", serial: e.serialNumber || "" });
     };
-    reader.onreadingerror = () => resolve({ code: "", serial: "" });
-    reader.scan({ signal }).catch(reject);
+    r.onreadingerror = () => onError?.();
+    signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+    r.scan({ signal }).catch(reject);
   });
 }
 
 // Writes the tool id; resolves with the tag serial when it could be read
 export async function writeTag(toolId, signal) {
-  const reader = new window.NDEFReader();
+  const r = getReader();
   let serial = "";
-  reader.onreading = (e) => { serial = e.serialNumber || serial; };
+  r.onreading = (e) => { serial = e.serialNumber || serial; };
+  r.onreadingerror = null;
   try {
-    await reader.scan({ signal });
+    await r.scan({ signal });
   } catch {
     /* scan is only used to capture the serial */
   }
-  await reader.write({ records: [{ recordType: "text", data: toolId, lang: "fr" }] }, { signal, overwrite: true });
+  await r.write({ records: [{ recordType: "text", data: toolId, lang: "fr" }] }, { signal, overwrite: true });
   return serial;
 }
 
