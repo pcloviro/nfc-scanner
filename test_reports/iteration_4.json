@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only test of the 'Scan continu' feature on preview, in a 390x844 viewport with a mocked window.NDEFReader. The mock is a single instance at window.__r, records each scan signal and counts overlapping scan() calls, which real Chrome rejects with InvalidStateError. Public flow, 26/27 checks passed; the 1 failure is a problem in my test, not the app. After a checkout, continuous-scan-banner appears with an active background scan. readingerror shows 'Lecture incomplète…' and the scan keeps running. Reading the same tool's tag is ignored: same URL, banner stays, scan still active. An unknown tag shows 'Outil non enregistré. Approchez un autre tag.' and the scan keeps running. A blank tag shows 'Tag vierge…'. Reading another tool's tag opens /outil/<B> on a fresh page: no banner, no checkout-success or return-success, and the old scan is aborted. Checkout then return on the same page keeps the banner and the scan active, and the next tag opens tool A on a fresh return panel. The return there shows the banner again. back-to-scan-link and scan-another-btn both abort the background scan. After each, the Home big scan button works, including the readingerror hint. Manual reference METR-002 opens the right tool. Admin flow, 6/6 passed: an unknown tag during continuous scan opens /admin/outils/nouveau?serial=04%3Azz&code=ZZZ and aborts the scan, and the Home scan still works afterwards. Both runs used 1 NDEFReader instance and had 0 overlapping scan() calls.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/outil/<id> after a return (mobile)", "issues": ["After a return, the checkout form shows again, so continuous-scan-banner sits far below the fold on a 390x844 screen. The user cannot see the 'Prêt pour l'outil suivant' cue without scrolling. Consider a sticky banner at the bottom, or scrolling it into view after the action. After a checkout it is visible without scrolling."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional UX: make continuous-scan-banner sticky at the bottom, or scroll it into view after a return, so it is visible on mobile."],
+  "critical_code_review_comments": [
+    "ContinuousScan: the scan is aborted only after resolveTag returns 'found'. The page change also aborts it through the effect cleanup, because flash resets when the id changes, so this is fine.",
+    "ContinuousScan: while a lookup is running, the busy flag drops any other reads. This is fine, but a tag read during the lookup is lost silently.",
+    "Home.jsx still does not abort a running scan on unmount; this was already noted in iteration_3. It is low risk, but useEffect(() => () => ctrl.current?.abort(), []) would make it safe.",
+    "A mock cannot reproduce real hardware behaviour. Please confirm on a real Android device with Chrome that a back-to-back scan after an abort does not throw InvalidStateError."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% (32/32 feature checks; 1 failed check was a mistake in the test script: CSS uppercase text)"},
+  "test_credentials": "Admin password read from env ADMIN_PASSWORD, not printed or changed.",
+  "seed_data_creation": "Tools 16644C235FF2, C4C2E32B41A3, AA3240884BB7 and 45340480ACFF were checked out and returned; all tools are now available. Borrower TEST_CONT was created, then deleted by id. Its checkout and return movements are still in the history. Nothing was saved on /admin/outils/nouveau.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Mock: add_init_script defines a class NDEFReader whose scan(opts) checks for an overlap (the previous _sig is not aborted), stores _sig and sets window.__r=this. window.__active() reports whether the background scan is alive. Fire reads with window.__r.onreading({serialNumber, message:{records:[{recordType:'text',encoding:'utf-8',data:new TextEncoder().encode(id)}]}}). No borrowers existed before testing; pick the new borrower with select_option '__new__'. The banner text renders uppercase through CSS, so compare it case-insensitively."
+}

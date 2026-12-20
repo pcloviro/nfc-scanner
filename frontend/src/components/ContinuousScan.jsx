@@ -30,7 +30,7 @@ export const ContinuousScan = ({ currentId }) => {
 
   if (!nfcSupported() || off) return null;
   return (
-    <div data-testid="continuous-scan-banner" className="mt-4 rounded-2xl border-2 border-[#FF7A00]/50 bg-[#FF7A00]/10 p-4 flex items-center gap-4 rise">
+    <div data-testid="continuous-scan-banner" className="fixed bottom-4 inset-x-4 z-30 max-w-xl mx-auto rounded-2xl border-2 border-[#FF7A00]/60 bg-[#1C1309]/95 backdrop-blur-md shadow-[0_12px_40px_rgba(0,0,0,0.6)] p-4 flex items-center gap-4 rise">
       <span className="relative h-12 w-12 shrink-0 flex items-center justify-center">
         <span className="radar-ring absolute inset-0 rounded-full border-2 border-[#FF7A00]" />
         <span className="relative h-10 w-10 rounded-full bg-[#FF7A00] text-black flex items-center justify-center"><Nfc className="h-5 w-5" strokeWidth={2.5} /></span>

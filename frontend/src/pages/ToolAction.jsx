@@ -37,7 +37,7 @@ export default function ToolAction() {
   if (!tool) return <div className="py-24 text-center font-mono text-[#64748B]">Chargement…</div>;
 
   return (
-    <div className="max-w-xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <div className={`max-w-xl mx-auto px-4 sm:px-6 py-6 sm:py-10 ${flash ? "pb-32" : ""}`}>
       {flash && <div key={flash + tool.status} className={`flash pointer-events-none fixed inset-0 z-30 ${flash === "out" ? "bg-[#FF7A00]" : "bg-[#00E5A3]"}`} />}
       <div className="flex items-center justify-between gap-3">
         <Link to="/" data-testid="back-to-scan-link" className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#94A3B8] hover:text-white">

@@ -22,6 +22,8 @@ Emprunteurs (sans compte) ; administrateur (gestion parc).
 - Filtres « Sans photo » / « Sans tag » (2026-12-18), combinables avec recherche et statut, compteur d'outils ; bouton photo rapide par ligne ; correctif débordement mobile.
 - Photos du Google Sheet importées (2026-12-18) : export xlsx du fichier, images ancrées colonne A associées à chaque ligne, compressées 1280px, stockées (Object Storage), même photo pour toutes les unités d'une ligne. 272/274 fiches. Script /app/scripts/import_sheet_photos.py.
 - Progression atelier (2026-12-18) : barres Photos / Tags sur le tableau de bord, lien « Voir » vers la liste filtrée (?todo=photo|tag).
+- Correctif scan NFC (2026-12-20) : lecteur NDEFReader unique, readingerror ne termine plus le scan (message d'aide).
+- Scan continu (2026-12-20) : après sortie/retour, scan en arrière-plan + bandeau fixe « Prêt pour l'outil suivant » ; même tag ignoré, tag inconnu → message, admin → création.
 
 ## Backlog
 - P1 : date de retour prévue + alertes retard ; rappel SMS/WhatsApp ; photo état au retour.
